@@ -287,8 +287,9 @@
       <span id="ladder-heading">Jersey Ladder — All Teams</span><i class="ti ti-chevron-down"></i>
     </button>
     <div class="stats-body" id="ladder-body" hidden>
-      <div class="filters" style="grid-template-columns:200px 1fr;margin-bottom:14px;">
+      <div class="filters" style="grid-template-columns:200px 200px 1fr;margin-bottom:14px;">
         <select id="f-ladder-season" aria-label="Jersey ladder season"><option value="">All-time</option></select>
+        <select id="f-ladder-jersey" aria-label="Jersey ladder jersey type"><option value="">Any jersey</option></select>
         <input type="text" id="f-ladder-search" placeholder="Search for a team&hellip;" aria-label="Search the jersey ladder for a team">
       </div>
       <div class="list-scroll" style="max-height:480px;">
@@ -662,6 +663,7 @@ const hideTrial = document.getElementById('hide-trial');
 const ladderToggle = document.getElementById('ladder-toggle');
 const ladderBody = document.getElementById('ladder-body');
 const fLadderSeason = document.getElementById('f-ladder-season');
+const fLadderJersey = document.getElementById('f-ladder-jersey');
 const fLadderSearch = document.getElementById('f-ladder-search');
 const ladderTbody = document.getElementById('ladder-tbody');
 const ladderHeading = document.getElementById('ladder-heading');
@@ -839,6 +841,7 @@ function populateFacets(){
 
   fillSelect(fSeason, uniqueSorted(MATCHES.filter(facetPredicate('season')), m => m.season).reverse(), 'Any season');
   fillSelect(fLadderSeason, uniqueSorted(MATCHES, m => m.season).reverse(), 'All-time');
+  fillSelect(fLadderJersey, sortJerseyNames([...new Set(MATCHES.flatMap(m => [m.homeJersey, m.awayJersey]).filter(Boolean))]), 'Any jersey');
 
   const jerseyScope = MATCHES.filter(facetPredicate('jersey'));
   const jerseyTeam = fTeam.value;
@@ -1121,6 +1124,8 @@ function renderJerseyLadder(){
   });
 
   let display = list;
+  const jerseyFilter = fLadderJersey.value;
+  if(jerseyFilter) display = display.filter(r => r.jersey === jerseyFilter);
   const term = fLadderSearch.value.trim().toLowerCase();
   if(term) display = display.filter(r => r.team.toLowerCase().includes(term));
 
@@ -1217,6 +1222,7 @@ ladderToggle.addEventListener('click', () => {
   ladderToggle.classList.toggle('open', !open);
 });
 fLadderSeason.addEventListener('change', renderJerseyLadder);
+fLadderJersey.addEventListener('change', renderJerseyLadder);
 fLadderSearch.addEventListener('input', renderJerseyLadder);
 document.querySelectorAll('#ladder-box th.sortable').forEach(th => {
   th.addEventListener('click', () => {
